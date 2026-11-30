@@ -125,6 +125,11 @@ function icon(string $name): string
         'chevron-down' => '<path d="M6 9l6 6 6-6"/>',
         'star'     => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
         'x'        => '<path d="M6 6l12 12M18 6L6 18"/>',
+        'search'   => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+        'archive'  => '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/>',
+        'file-plus' => '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/>',
+        'user-x'   => '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 9l5 5M22 9l-5 5"/>',
+        'user-check' => '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"/>',
     ];
     $p = $paths[$name] ?? '';
     return '<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $p . '</svg>';

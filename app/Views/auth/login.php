@@ -1,7 +1,7 @@
 <?php /** @var array $errors @var string $identifier @var array $flash */ ?>
 <div class="auth-card">
   <div class="auth-brand">
-    <img src="<?= e(asset('images/dtech-logo.png')) ?>" alt="DTech logo" width="112" height="112">
+    <img src="<?= e(asset('images/dtech-logo-224.png')) ?>" alt="DTech logo" width="112" height="112" decoding="async">
     <h1>DTech Student Portal</h1>
     <p>Learner Grade Viewing &amp; Offline Reviewer Hub</p>
   </div>

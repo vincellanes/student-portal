@@ -13,3 +13,22 @@ Options -Indexes
   php_value upload_max_filesize 20M
   php_value post_max_size 22M
 </IfModule>
+
+# Compress text assets (skipped silently if mod_deflate is not loaded)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/css application/javascript text/javascript image/svg+xml
+</IfModule>
+
+# asset() appends a content hash (?v=), so only those URLs may be cached for a year.
+# Module imports (./lib/ui.js) and CSS font url()s carry no hash: make them revalidate,
+# otherwise browsers would keep a stale module after an update.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2|png|svg)$">
+    <If "%{QUERY_STRING} =~ /(^|&)v=/">
+      Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <Else>
+      Header set Cache-Control "no-cache"
+    </Else>
+  </FilesMatch>
+</IfModule>

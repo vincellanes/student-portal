@@ -1,6 +1,26 @@
 // Small UI helpers: toasts, accessible confirm dialog, escaping, formatting.
 
-export function toast(message, type = 'info', ms = 4500) {
+/** Time before a success/info toast goes away (WCAG 2.2.1: enough time to read). */
+export const TOAST_MS = 6000;
+
+/**
+ * Give a toast its lifetime: error toasts stay until dismissed (44px Dismiss button);
+ * everything else goes after TOAST_MS. Also used for server-rendered flash messages.
+ */
+export function settleToast(el, type, ms = TOAST_MS) {
+  if (type !== 'error') { setTimeout(() => el.remove(), ms); return; }
+  const text = document.createElement('span');
+  text.append(...el.childNodes);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'toast-close';
+  btn.setAttribute('aria-label', 'Dismiss');
+  btn.innerHTML = iconSvg('x');
+  btn.addEventListener('click', () => el.remove());
+  el.append(text, btn);
+}
+
+export function toast(message, type = 'info', ms = TOAST_MS) {
   const region = document.querySelector('[data-toasts]');
   if (!region) return;
   const el = document.createElement('div');
@@ -8,7 +28,7 @@ export function toast(message, type = 'info', ms = 4500) {
   el.setAttribute('role', type === 'error' ? 'alert' : 'status');
   el.textContent = message;
   region.append(el);
-  setTimeout(() => el.remove(), ms);
+  settleToast(el, type, ms);
 }
 
 /**
@@ -64,8 +84,11 @@ export function confirmDialog({ title = 'Please confirm', message = '', confirmL
 
 const ICON_PATHS = {
   check: '<path d="M5 12l5 5L20 7"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
 };
 /** Inline SVG icon, matching icon() in app/helpers.php. */
 export function iconSvg(name) {
