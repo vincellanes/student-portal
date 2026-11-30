@@ -1,0 +1,26 @@
+Pair                                                        Ratio  Need  Result
+Body text on canvas                                         15.15   4.5  PASS
+Body text on surface                                        16.10   4.5  PASS
+Muted text on surface                                        4.97   4.5  PASS
+Muted text on canvas                                         4.68   4.5  PASS
+Muted on table header #F9FAFB                                4.76   4.5  PASS
+Secondary text (nav)                                        10.46   4.5  PASS
+White on primary button                                      5.54   4.5  PASS
+White on primary hover                                       7.26   4.5  PASS
+Primary-ink on primary-soft (active nav, badges, alerts)     7.39   4.5  PASS
+Primary-ink on surface (links, final rating)                 8.52   4.5  PASS
+Primary on surface (GWA number, large text)                  5.54   3.0  PASS
+Primary on primary-soft (icons, large)                       4.81   3.0  PASS
+Success badge                                                5.40   4.5  PASS
+Warning badge                                                7.21   4.5  PASS
+Danger text on soft                                          6.05   4.5  PASS
+Danger on surface                                            6.57   4.5  PASS
+Info badge                                                   5.57   4.5  PASS
+Amber icon on amber-soft (non-text)                          5.08   3.0  PASS
+Draft badge                                                  9.49   4.5  PASS
+Focus outline vs canvas (non-text)                           5.22   3.0  PASS
+Input border #878FA0 vs surface (non-text)                    3.25   3.0  PASS
+Input border #878FA0 vs canvas (non-text)                     3.06   3.0  PASS
+White toast on success                                       5.69   4.5  PASS
+White toast on danger                                        6.57   4.5  PASS
+White toast on default                                      16.10   4.5  PASS

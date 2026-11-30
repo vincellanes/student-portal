@@ -1,0 +1,9 @@
+.env
+/storage/reviewers/*
+!/storage/reviewers/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/tests/e2e/screenshots/
+/vendor/
+.DS_Store
+*.log

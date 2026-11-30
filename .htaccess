@@ -1,0 +1,26 @@
+# DTech Student Portal — lets the project run directly from XAMPP htdocs:
+#   http://localhost/dtech-portal/
+# Everything is routed into public/. Private folders and files are blocked.
+Options -Indexes
+DirectoryIndex public/index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block private folders, dotfiles (.env, .git) and source/docs files
+  RewriteRule ^(app|bin|config|database|routes|storage|tests|docs)(/|$) - [F,L]
+  RewriteRule (^|/)\. - [F,L]
+  RewriteRule \.(md|sql|sh|log|example)$ - [F,L]
+
+  # Static assets live in public/assets
+  RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+  # Everything else goes to the front controller
+  RewriteCond %{REQUEST_URI} !/public/
+  RewriteRule ^ public/index.php [L,QSA]
+</IfModule>
+
+# Extra protection even if mod_rewrite is off
+<FilesMatch "^\.|\.(md|sql|sh|log|example)$">
+  Require all denied
+</FilesMatch>
