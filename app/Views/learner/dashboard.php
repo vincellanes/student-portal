@@ -16,8 +16,8 @@ foreach ($view['subjects'] ?? [] as $sub) {
     }
 }
 ?>
-<section class="page-head">
-  <div>
+<header class="page-head">
+  <div class="page-title">
     <h1>Welcome back, <?= e($user['first_name']) ?></h1>
     <p class="lead">
       <?php if ($enr): ?>
@@ -27,57 +27,48 @@ foreach ($view['subjects'] ?? [] as $sub) {
       <?php endif; ?>
     </p>
   </div>
-</section>
+</header>
 
-<div class="action-grid">
-  <a class="action-card action-card-lead" href="<?= e(base_path()) ?>/learner/grades">
-    <span class="action-icon"><?= icon('grades') ?></span>
-    <span class="action-title">My Grades</span>
-    <span class="action-value"><?= e($published) ?><small> / <?= e($slots) ?></small></span>
-    <span class="action-sub">quarterly ratings published<?php if (($sum['gwa'] ?? null) !== null): ?> · General average <strong><?= e($sum['gwa']) ?></strong><?php endif; ?></span>
-    <progress max="<?= e(max(1, $slots)) ?>" value="<?= e($published) ?>" aria-label="Quarterly ratings published"><?= e($published) ?> of <?= e($slots) ?></progress>
-    <span class="action-link">View my grades<?= icon('chevron') ?></span>
-  </a>
-
-  <a class="action-card" href="<?= e(base_path()) ?>/learner/reviewers">
-    <span class="action-icon"><?= icon('book') ?></span>
-    <span class="action-title">Reviewer Library</span>
-    <span class="action-value"><?= e($done) ?><small> / <?= e($total) ?></small></span>
-    <span class="action-sub">reviewers completed</span>
-    <progress max="<?= e(max(1, $total)) ?>" value="<?= e($done) ?>" aria-label="Reviewers completed"><?= e($done) ?> of <?= e($total) ?></progress>
-    <span class="action-link">Open the library<?= icon('chevron') ?></span>
-  </a>
-
-  <a class="action-card" href="<?= e(base_path()) ?>/learner/calculator">
-    <span class="action-icon"><?= icon('calc') ?></span>
-    <span class="action-title">Honors Calculator</span>
-    <?php if (($sum['gwa'] ?? null) !== null): ?>
-      <span class="action-value"><?= e($sum['gwa']) ?></span>
-      <span class="action-sub"><?= e($sum['tier']['label']) ?></span>
-    <?php else: ?>
-      <span class="action-value action-value-text">What-if?</span>
-      <span class="action-sub">Try target scores for coming quarters and see your projected honors.</span>
-    <?php endif; ?>
-    <span class="action-link">Open the calculator<?= icon('chevron') ?></span>
-  </a>
-</div>
-
-<section class="latest" aria-labelledby="latest-title">
-  <div class="latest-head">
+<section class="card card-flush latest" aria-labelledby="latest-title">
+  <div class="card-head">
     <h2 id="latest-title">Latest published grades</h2>
     <?php if ($latest): ?><a href="<?= e(base_path()) ?>/learner/grades">See all quarters</a><?php endif; ?>
   </div>
   <?php if (!$latest): ?>
     <div class="state"><strong>No grades published yet</strong>Ratings appear here after your class adviser verifies and publishes them.</div>
   <?php else: ?>
-  <ul class="latest-grid">
+  <div class="table-wrap"><table class="table latest-table">
+    <caption class="sr-only">Latest published rating for each learning area</caption>
+    <thead><tr><th scope="col">Learning area</th><th scope="col">Latest quarter</th><th scope="col" class="rating-col">Rating</th></tr></thead>
+    <tbody>
     <?php foreach ($latest as $row): ?>
-    <li class="latest-item">
-      <span class="latest-name"><?= e($row['name']) ?></span>
-      <span class="latest-score"><?= e($row['rating']) ?></span>
-      <span class="latest-meta">Quarter <?= e($row['quarter']) ?></span>
-    </li>
+      <tr><th scope="row"><?= e($row['name']) ?></th><td>Quarter <?= e($row['quarter']) ?></td><td class="rating-col"><?= e($row['rating']) ?></td></tr>
     <?php endforeach; ?>
-  </ul>
+    </tbody>
+  </table></div>
   <?php endif; ?>
 </section>
+
+<nav class="summary-strip progress-strip" aria-label="Your portal">
+  <a href="<?= e(base_path()) ?>/learner/grades">
+    <span class="ps-label">My Grades</span>
+    <span class="ps-value"><?= e($published) ?><small> / <?= e($slots) ?> published</small></span>
+    <progress max="<?= e(max(1, $slots)) ?>" value="<?= e($published) ?>" aria-label="Quarterly ratings published"><?= e($published) ?> of <?= e($slots) ?></progress>
+    <span class="ps-link">View my grades<?= icon('chevron') ?><?php if (($sum['gwa'] ?? null) !== null): ?><span class="ps-sub">General average <strong><?= e($sum['gwa']) ?></strong></span><?php endif; ?></span>
+  </a>
+  <a href="<?= e(base_path()) ?>/learner/reviewers">
+    <span class="ps-label">Reviewer Library</span>
+    <span class="ps-value"><?= e($done) ?><small> / <?= e($total) ?> completed</small></span>
+    <progress max="<?= e(max(1, $total)) ?>" value="<?= e($done) ?>" aria-label="Reviewers completed"><?= e($done) ?> of <?= e($total) ?></progress>
+    <span class="ps-link">Open the library<?= icon('chevron') ?></span>
+  </a>
+  <a href="<?= e(base_path()) ?>/learner/calculator">
+    <span class="ps-label">Honors Calculator</span>
+    <?php if (($sum['gwa'] ?? null) !== null): ?>
+      <span class="ps-value"><?= e($sum['gwa']) ?><small> <?= e($sum['tier']['label']) ?></small></span>
+    <?php else: ?>
+      <span class="ps-desc">Try target scores for coming quarters and see your projected honors.</span>
+    <?php endif; ?>
+    <span class="ps-link">Open the calculator<?= icon('chevron') ?></span>
+  </a>
+</nav>
