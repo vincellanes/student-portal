@@ -63,12 +63,26 @@
   --fs-small: var(--fs-sm);
   --fs-meta: var(--fs-xs);
 
+  /* Role tokens (4px base): what the space is FOR, mapped onto the scale above. Use these in layout, not raw px. */
+  --space-page: var(--s4);     /* page gutter: 32, 24 at <=960, 16 at <=640 (see media queries below) */
+  --space-section: var(--s4);  /* between unrelated sections */
+  --space-group: var(--s2);    /* between related blocks */
+  --space-tight: var(--s15);   /* page-head -> toolbar, toolbar -> object */
+  --space-inline: var(--s1);   /* between inline siblings */
+  --card-pad: var(--s3);       /* forms, content cards */
+  --card-pad-dense: var(--s2); /* tables, card-head inside flush cards */
+
+  /* Layout metrics and stacking order */
+  --topbar-h: 64px;
+  --z-topbar: 20; --z-calc-result: 30; --z-backdrop: 40; --z-drawer: 50; --z-popover: 60; --z-toast: 80; --z-skip: 100;
+
+  --scroll-shadow: rgba(16, 24, 40, .12);
   --ring: 0 0 0 4px rgba(98, 84, 217, .22);
   --ease: 160ms cubic-bezier(.2, 0, 0, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; } /* short and long pages keep the same content width */
 body {
   margin: 0;
   font-family: var(--font);
@@ -98,7 +112,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .skip-link {
-  position: absolute; left: var(--s2); top: -60px; z-index: 100;
+  position: absolute; left: var(--s2); top: -60px; z-index: var(--z-skip);
   background: var(--primary); color: #fff; padding: var(--s1) var(--s2);
   border-radius: var(--radius); font-weight: 600; text-decoration: none;
 }
@@ -109,3 +123,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Breakpoints used across the stylesheets: 640 (phone), 960 (drawer nav / tablet), 1100 (two-column to one-column). */
+@media (max-width: 960px) { :root { --space-page: var(--s3); } }
+@media (max-width: 640px) { :root { --space-page: var(--s2); } }
+@media (max-width: 640px) { :root { --card-pad: var(--s2); } }

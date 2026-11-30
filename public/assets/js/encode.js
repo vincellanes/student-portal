@@ -57,10 +57,10 @@ function init(root) {
     body.innerHTML = `
       <table class="table">
         <caption class="sr-only">Quarter ${quarter} ratings</caption>
-        <thead><tr><th scope="col">#</th><th scope="col">Learner</th><th scope="col" class="num">Q${quarter} rating</th></tr></thead>
+        <thead><tr><th scope="col" class="col-idx">#</th><th scope="col">Learner</th><th scope="col" class="num col-rating">Q${quarter} rating</th></tr></thead>
         <tbody>${state.learners.map((l, i) => `
           <tr>
-            <td>${i + 1}</td>
+            <td class="col-idx">${i + 1}</td>
             <td><label for="r-${l.learner_id}">${esc(l.name)}</label></td>
             <td class="num">${ro
               ? `<span class="${l.rating === null ? 'missing' : ''}">${l.rating ?? '—'}</span>`

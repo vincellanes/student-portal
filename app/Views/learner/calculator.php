@@ -1,15 +1,13 @@
-<section class="page-head">
-  <div>
+<header class="page-head">
+  <div class="page-title">
     <h1>What-If Honors Calculator</h1>
     <p class="lead">Type the scores you are aiming for in the empty boxes. Your projected GWA and honors update instantly.</p>
   </div>
-</section>
-
-<div class="alert alert-info" role="note"><strong>Estimate only.</strong> This is not official honors eligibility. Your target scores are never saved.</div>
+</header>
 
 <div data-calculator>
   <div class="calc-grid">
-    <section class="card">
+    <section class="card card-flush">
       <div class="card-head">
         <h2>Your ratings</h2>
         <div class="field">
@@ -17,18 +15,21 @@
           <select id="c-year" data-calc-year></select>
         </div>
       </div>
-      <div class="quick-fill">
-        <label for="c-fill">Quick fill all empty boxes with</label>
-        <input id="c-fill" type="number" min="0" max="100" step="1" value="90" inputmode="numeric" data-calc-fill>
-        <input type="range" min="60" max="100" step="1" value="90" aria-label="Fill value slider" data-calc-fill-range>
-        <button type="button" class="btn btn-accent btn-sm" data-calc-fill-btn>Fill blanks</button>
-        <button type="button" class="btn btn-ghost btn-sm" data-calc-reset>Reset targets</button>
-      </div>
-      <div class="legend" aria-hidden="true">
-        <span><span class="swatch"></span>Published (read-only)</span>
-        <span><span class="swatch target"></span>Your target (editable)</span>
+      <div class="toolbar card-toolbar">
+        <div class="quick-fill">
+          <label for="c-fill">Quick fill all empty boxes with</label>
+          <input id="c-fill" type="number" min="0" max="100" step="1" value="90" inputmode="numeric" data-calc-fill>
+          <input type="range" min="60" max="100" step="1" value="90" aria-label="Fill value slider" data-calc-fill-range>
+          <button type="button" class="btn btn-accent btn-sm" data-calc-fill-btn>Fill blanks</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-calc-reset>Reset targets</button>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><span class="swatch"></span>Published (read-only)</span>
+          <span><span class="swatch target"></span>Your target (editable)</span>
+        </div>
       </div>
       <div class="table-wrap" data-calc-body></div>
+      <p class="estimate-note card-foot" role="note"><strong>Estimate only.</strong> This is not official honors eligibility. Your target scores are never saved.</p>
     </section>
 
     <aside class="stack calc-aside" aria-label="Projection results">

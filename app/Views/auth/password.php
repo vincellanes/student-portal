@@ -8,12 +8,14 @@ $field = function (string $name, string $label, string $auto) use ($errors) {
       <?php if ($err): ?><p class="field-error" id="<?= e($name) ?>-err"><?= e($err) ?></p><?php endif; ?>
     </div>
 <?php }; ?>
-<section class="page-head">
-  <h1>Change password</h1>
-  <?php if ($forced): ?>
-    <p class="lead">For your security, set a new password before using the portal.</p>
-  <?php endif; ?>
-</section>
+<header class="page-head">
+  <div class="page-title">
+    <h1>Change password</h1>
+    <?php if ($forced): ?>
+      <p class="lead">For your security, set a new password before using the portal.</p>
+    <?php endif; ?>
+  </div>
+</header>
 <div class="card narrow">
   <form method="post" action="<?= e(base_path()) ?>/password" class="stack" novalidate>
     <?= csrf_field() ?>

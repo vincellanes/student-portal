@@ -1,14 +1,19 @@
 // Shared behaviour for every authenticated page.
 import { api, ApiError } from './lib/api.js';
-import { confirmDialog, toast, showFieldErrors, iconSvg } from './lib/ui.js';
+import { confirmDialog, toast, showFieldErrors, iconSvg, settleToast } from './lib/ui.js';
+import { placePopover, anchorGone, closePopover, onViewportChange } from './lib/popover.js';
+import { enhanceSelects } from './lib/select.js';
 import './password-toggle.js';
 
 // Mobile navigation toggle
 const shell = document.querySelector('[data-shell]');
 const toggle = document.querySelector('[data-nav-toggle]');
 const backdrop = document.querySelector('[data-nav-close]');
+const mainCol = document.querySelector('.main-col');
 function setNav(open) {
   shell?.classList.toggle('nav-open', open);
+  // While the drawer is open, the page behind it must not take focus or be read by assistive tech.
+  if (mainCol) mainCol.inert = open;
   toggle?.setAttribute('aria-expanded', String(open));
   if (backdrop) backdrop.hidden = !open;
   if (open) document.querySelector('#sidebar .nav-link')?.focus();
@@ -19,8 +24,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && shell?.classList.contains('nav-open')) { setNav(false); toggle?.focus(); }
 });
 
-// Auto-dismiss server flash toasts
-document.querySelectorAll('[data-toasts] .toast').forEach((t) => setTimeout(() => t.remove(), 6000));
+// A drawer left open while the window grows past the phone layout would leave the page inert.
+window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setNav(false); });
+
+// Server flash toasts: success/info fade after 6 s, errors stay until dismissed
+document.querySelectorAll('[data-toasts] .toast').forEach((t) => settleToast(t, t.classList.contains('toast-error') ? 'error' : 'info'));
 
 /**
  * Declarative JSON forms used by admin/teacher pages:
@@ -85,20 +93,129 @@ document.querySelectorAll('select[data-nav-select]').forEach((sel) => {
   });
 });
 
-// Row overflow menus (<details class="row-menu">): close on Escape, outside click, or after choosing a navigating item.
+// Row overflow menus (<details class="row-menu">): a fixed overlay positioned from the summary's rect (see components.css),
+// styled as a shadcn-style popover. Menu pattern: focus moves onto the real buttons (arrow keys, Home/End; Enter/Space click natively).
+// Closes on Escape, Tab, outside click, scroll, resize, or after choosing a navigating item. Without JS it stays a plain list.
+document.documentElement.classList.add('rm-js');
+let rmSeq = 0;
+const rmOptions = (menu) => [...menu.querySelectorAll('.rm-items [role="menuitem"]')];
+
+// Immediate unless `animate` (see closePopover). If focus was on an item (e.g. restored there after a cancelled
+// confirm dialog), hand it back to the summary rather than letting it fall to <body> when the list hides.
+function hideMenu(menu, list) {
+  const hadFocus = list?.contains(document.activeElement);
+  menu.open = false;
+  if (hadFocus) menu.querySelector('summary')?.focus();
+}
+function closeMenu(menu, animate = false) {
+  if (!menu.open) return;
+  const list = menu.querySelector('.row-menu-list');
+  if (!list) { hideMenu(menu, list); return; }
+  closePopover(list, () => hideMenu(menu, list), animate);
+}
+const closeMenus = (except, animate = false) => document.querySelectorAll('.row-menu[open]').forEach((m) => { if (m !== except) closeMenu(m, animate); });
+
+// Build the popover parts once: group label, separator before danger items, ARIA.
+function buildMenu(menu) {
+  const list = menu.querySelector('.row-menu-list');
+  if (!list || list.dataset.built !== undefined) return;
+  list.dataset.built = '';
+  const id = ++rmSeq;
+  const label = (menu.querySelector('summary')?.getAttribute('aria-label') || 'Actions').replace(/^More actions/, 'Actions');
+  const scroller = document.createElement('div');
+  scroller.className = 'rm-items';
+  scroller.id = `rm-list-${id}`;
+  scroller.setAttribute('role', 'menu');
+  scroller.setAttribute('aria-label', label);
+  const groupLabel = Object.assign(document.createElement('div'), { className: 'rm-label', textContent: 'Actions' });
+  groupLabel.setAttribute('aria-hidden', 'true');
+  scroller.append(groupLabel);
+  let n = 0;
+  [...list.children].forEach((child) => {
+    const btn = child.matches('button') ? child : child.querySelector('button');
+    if (!btn) return;
+    if (child !== btn) child.setAttribute('role', 'none');
+    if (btn.classList.contains('btn-quiet-danger')) {
+      const sep = Object.assign(document.createElement('div'), { className: 'rm-sep' });
+      sep.setAttribute('aria-hidden', 'true');
+      scroller.append(sep);
+    }
+    btn.setAttribute('role', 'menuitem');
+    btn.setAttribute('tabindex', '-1');
+    btn.id = `rm-opt-${id}-${++n}`;
+    scroller.append(child);
+  });
+  list.replaceChildren(scroller);
+}
+
+// Highlight = real focus on the button (menu pattern), so Enter/Space activate it natively.
+function highlight(menu, opt, scroll = true) {
+  rmOptions(menu).forEach((o) => o.removeAttribute('data-highlighted'));
+  if (!opt) return;
+  opt.setAttribute('data-highlighted', '');
+  opt.focus({ preventScroll: true });
+  if (scroll) opt.scrollIntoView({ block: 'nearest' });
+}
+
+function placeMenu(menu, keepSide = false) {
+  const list = menu.querySelector('.row-menu-list');
+  const summary = menu.querySelector('summary');
+  if (!list || !summary) return;
+  list.style.setProperty('--menu-min', Math.max(180, Math.round(summary.getBoundingClientRect().width) + 28) + 'px');
+  placePopover(list, summary, { align: 'end', keepSide });
+}
+document.addEventListener('toggle', (e) => {
+  const menu = e.target;
+  if (!(menu instanceof HTMLElement) || !menu.matches('.row-menu')) return;
+  const list = menu.querySelector('.row-menu-list');
+  list?.removeAttribute('data-ready');
+  list?.classList.remove('closing');
+  if (!menu.open) return;
+  closeMenus(menu);
+  buildMenu(menu);
+  placeMenu(menu);
+  highlight(menu, rmOptions(menu)[0], false);
+}, true);
+// Scroll and resize follow the row instead of closing; close only once the More button itself has left the viewport.
+onViewportChange(() => {
+  document.querySelectorAll('.row-menu[open]').forEach((m) => {
+    const summary = m.querySelector('summary');
+    if (!summary || anchorGone(summary)) { closeMenu(m); return; }
+    placeMenu(m, true);
+  });
+});
 document.addEventListener('click', (e) => {
   const inside = e.target.closest('.row-menu');
   document.querySelectorAll('.row-menu[open]').forEach((m) => {
-    if (m !== inside) { m.open = false; return; }
+    if (m !== inside) { closeMenu(m, true); return; }
     // Buttons that open a confirm dialog keep the menu open so focus can return to them; the rest close it.
-    if (e.target.closest('[data-new-version], .row-menu-list a')) setTimeout(() => { m.open = false; }, 0);
+    if (e.target.closest('[data-new-version], .row-menu-list a')) setTimeout(() => closeMenu(m, true), 0);
   });
 });
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  const m = document.querySelector('.row-menu[open]');
-  if (m) { m.open = false; m.querySelector('summary')?.focus(); }
+document.addEventListener('pointermove', (e) => {
+  const opt = e.target.closest?.('.rm-items [role="menuitem"]');
+  if (opt && !opt.hasAttribute('data-highlighted')) highlight(opt.closest('.row-menu'), opt, false);
 });
+document.addEventListener('keydown', (e) => {
+  const menu = document.querySelector('.row-menu[open]');
+  if (!menu) return;
+  if (e.key === 'Escape') { closeMenu(menu, true); menu.querySelector('summary')?.focus(); return; }
+  if (!e.target.closest?.('.rm-items') || !menu.contains(e.target)) return;
+  const vis = rmOptions(menu);
+  const cur = vis.findIndex((o) => o.hasAttribute('data-highlighted'));
+  if (e.key === 'Tab') { closeMenu(menu); menu.querySelector('summary')?.focus(); return; }
+  let next;
+  if (e.key === 'ArrowDown') next = vis.length ? vis[(cur + 1) % vis.length] : null;
+  else if (e.key === 'ArrowUp') next = vis.length ? vis[(cur - 1 + vis.length) % vis.length] : null;
+  else if (e.key === 'Home') next = vis[0];
+  else if (e.key === 'End') next = vis[vis.length - 1];
+  else return;
+  e.preventDefault();
+  if (next) highlight(menu, next);
+});
+
+// Custom selects (shadcn-style listbox) replace every native single-select; the native element stays the source of truth.
+enhanceSelects();
 
 /**
  * Save-state feedback for JSON forms marked <form data-api="..." data-dirty-save>:

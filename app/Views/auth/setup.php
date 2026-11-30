@@ -3,7 +3,7 @@ $err = fn (string $k) => isset($errors[$k]) ? '<p class="field-error" id="' . e(
 ?>
 <div class="auth-card setup-card">
   <div class="auth-brand">
-    <img src="<?= e(asset('images/dtech-logo.png')) ?>" alt="DTech logo" width="96" height="96">
+    <img src="<?= e(asset('images/dtech-logo-224.png')) ?>" alt="DTech logo" width="96" height="96" decoding="async">
     <h1>Set up DTech Student Portal</h1>
     <p>One-time setup. This page disappears once the portal is installed.</p>
   </div>

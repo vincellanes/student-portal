@@ -9,7 +9,8 @@ $pageScripts = $scripts ?? [];
   <meta name="base-path" content="<?= e(base_path()) ?>">
   <meta name="csrf-token" content="<?= e(\App\Core\Session::csrfToken()) ?>">
   <title><?= e($title ?? 'Portal') ?> · DTech Student Portal</title>
-  <link rel="icon" type="image/png" href="<?= e(asset('images/dtech-logo.png')) ?>">
+  <link rel="icon" type="image/png" href="<?= e(asset('images/dtech-logo-64.png')) ?>">
+  <link rel="preload" href="<?= e(base_path() . '/assets/fonts/public-sans-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= e(asset('css/base.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset('css/layout.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
@@ -23,23 +24,28 @@ $pageScripts = $scripts ?? [];
   <div class="shell" data-shell>
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="sidebar-brand">
-        <img src="<?= e(asset('images/dtech-logo.png')) ?>" alt="DTech logo" width="44" height="44">
+        <img src="<?= e(asset('images/dtech-logo-224.png')) ?>" alt="" width="32" height="32" decoding="async">
         <div><strong>DTech</strong><span>Student Portal</span></div>
       </div>
+      <p class="sidebar-role"><span class="sr-only">Signed in as </span><?= e(role_label($user['role'])) ?></p>
       <nav>
         <ul class="nav-list">
-          <?php $group = ''; foreach (nav_items($user) as [$key, $href, $label, $ic, $grp]): ?>
-          <?php if ($grp !== $group): $group = $grp; ?><li class="nav-group" aria-hidden="true"><?= e($grp) ?></li><?php endif; ?>
+          <?php $group = null; $gi = 0; foreach (nav_items($user) as [$key, $href, $label, $ic, $grp]): ?>
+          <?php if ($grp !== $group): ?>
+            <?php if ($group): ?></ul></li><?php endif; ?>
+            <?php $group = $grp; if ($grp !== ''): $gi++; ?><li class="nav-section"><span class="nav-group" id="nav-g-<?= $gi ?>"><?= e($grp) ?></span><ul class="nav-sub" aria-labelledby="nav-g-<?= $gi ?>"><?php endif; ?>
+          <?php endif; ?>
           <li><a href="<?= e(url($href)) ?>" class="nav-link<?= $active === $key ? ' is-active' : '' ?>"<?= $active === $key ? ' aria-current="page"' : '' ?>><?= icon($ic) ?><span><?= e($label) ?></span></a></li>
           <?php endforeach; ?>
-          <li>
-            <form method="post" action="<?= e(base_path()) ?>/logout">
-              <?= csrf_field() ?>
-              <button type="submit" class="nav-link"><?= icon('logout') ?><span>Logout</span></button>
-            </form>
-          </li>
+          <?php if ($group): ?></ul></li><?php endif; ?>
         </ul>
       </nav>
+      <div class="sidebar-foot">
+        <form method="post" action="<?= e(base_path()) ?>/logout">
+          <?= csrf_field() ?>
+          <button type="submit" class="nav-link"><?= icon('logout') ?><span>Logout</span></button>
+        </form>
+      </div>
     </aside>
     <div class="sidebar-backdrop" data-nav-close hidden></div>
 
@@ -48,7 +54,7 @@ $pageScripts = $scripts ?? [];
         <button type="button" class="icon-btn nav-toggle" aria-controls="sidebar" aria-expanded="false" data-nav-toggle>
           <?= icon('menu') ?><span class="sr-only">Open navigation</span>
         </button>
-        <?php if (empty($hideSyChip)): ?>
+        <?php /* $hideSyPill is set by the controller for pages that carry their own school-year select */ if (empty($hideSyChip) && empty($hideSyPill)): ?>
         <div class="topbar-sy">
           <?= icon('calendar') ?>
           <span>S.Y. <?= e($activeSy['label'] ?? 'not set') ?></span>
@@ -72,7 +78,7 @@ $pageScripts = $scripts ?? [];
         <?= $content ?>
       </main>
       <footer class="site-footer">
-        <p>DTech Student Portal · Grades shown here are not an official SF9 report card.</p>
+        <p>DTech Student Portal<?= $user['role'] === 'learner' ? ' · Grades shown here are not an official SF9 report card.' : '' ?></p>
       </footer>
     </div>
   </div>

@@ -11,14 +11,12 @@ document.querySelectorAll('input[type=password][data-toggle-visibility]').forEac
   btn.type = 'button';
   btn.className = 'pw-toggle';
   btn.textContent = 'Show';
-  btn.setAttribute('aria-pressed', 'false');
   btn.setAttribute('aria-label', 'Show password');
   if (input.id) btn.setAttribute('aria-controls', input.id);
   btn.addEventListener('click', () => {
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     btn.textContent = show ? 'Hide' : 'Show';
-    btn.setAttribute('aria-pressed', String(show));
     btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
   wrap.append(btn);

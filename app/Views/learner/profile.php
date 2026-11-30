@@ -1,18 +1,30 @@
-<?php /** @var array $user @var array $enrollments */ ?>
-<section class="page-head"><div><h1>Profile</h1><p class="lead">Your learner account details.</p></div></section>
-<div class="grid grid-2">
-  <section class="card">
-    <h2>Learner information</h2>
-    <dl class="stack">
-      <div><dt class="label">Name</dt><dd class="mt-0"><?= e($user['first_name'] . ' ' . $user['last_name']) ?></dd></div>
-      <div><dt class="label">Learner Reference Number (LRN)</dt><dd class="mono"><?= e($user['lrn']) ?></dd></div>
-      <div><dt class="label">Role</dt><dd>Learner</dd></div>
+<?php /** @var array $user @var array $enrollments */
+$cur = null;
+foreach ($enrollments as $en) { if ($en['is_active']) { $cur = $en; break; } }
+$cur = $cur ?? ($enrollments[0] ?? null);
+?>
+<header class="page-head">
+  <div class="page-title">
+    <h1>Profile</h1>
+    <p class="lead">Your learner account details.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="<?= e(base_path()) ?>/password"><?= icon('lock') ?>Change password</a>
+  </div>
+</header>
+<div class="profile-grid">
+  <section class="card identity" aria-labelledby="id-name">
+    <h2 id="id-name"><?= e($user['first_name'] . ' ' . $user['last_name']) ?></h2>
+    <dl class="identity-list">
+      <div><dt>Learner Reference Number (LRN)</dt><dd class="mono"><?= e($user['lrn']) ?></dd></div>
+      <div><dt>Grade &amp; section</dt><dd><?= $cur ? 'Grade ' . e($cur['grade_level']) . ' – ' . e($cur['section_name']) : 'Not enrolled yet' ?></dd></div>
+      <div><dt>Adviser</dt><dd><?= e($cur['adviser_name'] ?? '—') ?></dd></div>
+      <div><dt>Role</dt><dd>Learner</dd></div>
     </dl>
     <p class="hint">Name or LRN incorrect? Contact your class adviser.</p>
-    <a class="btn btn-primary" href="<?= e(base_path()) ?>/password"><?= icon('lock') ?>Change password</a>
   </section>
-  <section class="card">
-    <h2>Enrollment history</h2>
+  <section class="card card-flush">
+    <div class="card-head"><h2>Enrollment history</h2></div>
     <?php if (!$enrollments): ?>
       <div class="state"><strong>No enrollment records</strong></div>
     <?php else: ?>
