@@ -1,0 +1,60 @@
+DTech Student Portal
+====================
+
+Start the portal with XAMPP
+---------------------------
+1. Put the project in C:\xampp\htdocs\dtech-portal. Check that
+   C:\xampp\htdocs\dtech-portal\public\index.php exists.
+2. Start Apache and MySQL in the XAMPP Control Panel. The portal requires
+   PHP 7.4 or newer and the pdo_mysql, mbstring, and fileinfo extensions.
+3. If .env is missing, copy .env.example to .env. For a local demo, set
+   APP_ENV=development and APP_URL=http://localhost/dtech-portal. Set
+   DB_USER and DB_PASS to your local database credentials. A default local
+   XAMPP installation typically uses DB_USER=root and an empty DB_PASS.
+4. Open http://localhost/dtech-portal on the computer running XAMPP. On a
+   fresh installation, the portal opens Setup. Once the checks pass, choose
+   Install with demo data or Install full school demo.
+5. Sign in with an account from the demo you installed. Enter the learner's
+   LRN or the staff username in the same login field. Use your new password
+   for future sign-ins if the portal asks you to change it.
+
+Demo sign-ins
+-------------
+All accounts below use the demo password DTechDemo2026. These accounts
+contain sample data and are for local testing.
+
+Role               Standard demo     Full school demo
+Learner (LRN)      136500000001       136501003001
+Subject Teacher    teacher.reyes     teacher.reyes
+Class Adviser      adviser.santos    adviser.aquino
+ICT Administrator  ictadmin          ictadmin
+
+For a fresh installation with real accounts, choose Install and create
+admin and set your own username and password. Staff issue accounts and
+temporary passwords to learners and other staff.
+
+Using the portal
+----------------
+Learner
+  Open My Grades and select a school year to see published ratings. Use
+  Honors Calculator to enter target ratings for missing quarters and see
+  an estimated GWA. Open Reviewer Library to find and download PDFs for
+  offline reading, then mark each reviewer complete when finished.
+
+Subject Teacher
+  Open Grade Encoding and choose the school year, assigned section and
+  subject, and quarter. Enter whole-number ratings from 0 to 100 and select
+  Save draft. When every learner has a rating, select Submit quarter for
+  verification. Use Reviewer Management to upload PDFs for your subjects.
+
+Class Adviser
+  Open Grade Verification and select a submitted quarter for your section.
+  Use Approve & publish to make the ratings visible to learners, or Return
+  to teacher with a reason if the ratings need correction. In the full
+  school demo, adviser.aquino can review submitted Q2 grades for Jacinto.
+
+ICT Administrator
+  Use Accounts to create or reset accounts, Rosters to manage school years,
+  sections and enrollments, and Subjects & Assignments to manage subjects
+  and teaching assignments. Use Grade Verification to review submissions
+  and Audit Logs to see recorded activity.
