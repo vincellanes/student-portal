@@ -12,13 +12,15 @@ use Throwable;
 /** Application kernel: routing, middleware pipeline, error handling. */
 final class App
 {
-    public readonly Database $db;
-    public readonly Router $router;
+    public Database $db;
+    public Router $router;
+    public array $config;
     private ?array $user = null;
     private bool $userLoaded = false;
 
-    public function __construct(public readonly array $config)
+    public function __construct(array $config)
     {
+        $this->config = $config;
         $this->db = new Database($config['db']);
         $this->router = new Router();
         View::$dir = $config['root'] . '/app/Views';
@@ -144,24 +146,32 @@ final class App
         $user = null;
         try {
             $user = $this->user();
-        } catch (Throwable) {
+        } catch (Throwable $ignored) {
         }
         // Show the real active school year in the top bar on error pages, or hide the chip if it cannot be read.
         $activeSy = null;
         if ($user) {
             try {
                 $activeSy = (new \App\Services\AccessService($this))->activeSchoolYear();
-            } catch (Throwable) {
+            } catch (Throwable $ignored) {
             }
         }
-        $headline = match ($e->status) {
-            403 => 'You don\'t have access to this page',
-            404 => 'We couldn\'t find that page',
-            405 => 'That action isn\'t allowed here',
-            409 => 'That change conflicts with existing records',
-            422 => 'Some of the details aren\'t valid',
-            default => 'Something went wrong',
-        };
+        switch ($e->status) {
+            case 403: $headline = 'You don\'t have access to this page'; break;
+            case 404: $headline = 'We couldn\'t find that page'; break;
+            case 405: $headline = 'That action isn\'t allowed here'; break;
+            case 409: $headline = 'That change conflicts with existing records'; break;
+            case 422: $headline = 'Some of the details aren\'t valid'; break;
+            default: $headline = 'Something went wrong';
+        }
+        switch ($e->status) {
+            case 403: $titleLabel = 'Access denied'; break;
+            case 404: $titleLabel = 'Not found'; break;
+            case 409: $titleLabel = 'Conflict'; break;
+            case 422: $titleLabel = 'Invalid input'; break;
+            case 405: $titleLabel = 'Method not allowed'; break;
+            default: $titleLabel = 'Something went wrong';
+        }
         $message = $e->getMessage();
         if ($e->status === 404 && in_array(rtrim($message, '.'), ['Page not found', 'Not found'], true)) {
             $message = 'The address may be mistyped, or the page may have moved.';
@@ -170,7 +180,7 @@ final class App
             'headline' => $headline,
             'activeSy' => $activeSy,
             'hideSyChip' => $activeSy === null,
-            'title'  => $e->status . ' — ' . match ($e->status) { 403 => 'Access denied', 404 => 'Not found', 409 => 'Conflict', 422 => 'Invalid input', 405 => 'Method not allowed', default => 'Something went wrong' },
+            'title'  => $e->status . ' — ' . $titleLabel,
             'status' => $e->status,
             'message' => $message,
             'user'   => $user,
@@ -188,8 +198,8 @@ final class App
             $e->getMessage(),
             $e->getFile(),
             $e->getLine(),
-            $req?->method ?? '-',
-            $req?->path ?? '-'
+            $req !== null ? $req->method : '-',
+            $req !== null ? $req->path : '-'
         );
         @file_put_contents($this->config['root'] . '/storage/logs/app.log', $line, FILE_APPEND | LOCK_EX);
         if ($this->config['debug']) {

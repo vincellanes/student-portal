@@ -8,8 +8,11 @@ use RuntimeException;
 /** Thrown by middleware to short-circuit with a redirect. */
 final class RedirectException extends RuntimeException
 {
-    public function __construct(public readonly string $to)
+    public string $to;
+
+    public function __construct(string $to)
     {
+        $this->to = $to;
         parent::__construct('redirect');
     }
 }

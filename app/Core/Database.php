@@ -11,8 +11,11 @@ final class Database
 {
     private ?PDO $pdo = null;
 
-    public function __construct(private array $cfg)
+    private array $cfg;
+
+    public function __construct(array $cfg)
     {
+        $this->cfg = $cfg;
     }
 
     public function pdo(): PDO
@@ -49,7 +52,8 @@ final class Database
         return $row === false ? null : $row;
     }
 
-    public function value(string $sql, array $params = []): mixed
+    /** @return mixed */
+    public function value(string $sql, array $params = [])
     {
         $st = $this->pdo()->prepare($sql);
         $st->execute($params);
@@ -75,7 +79,7 @@ final class Database
      * @param callable():T $fn
      * @return T
      */
-    public function transaction(callable $fn): mixed
+    public function transaction(callable $fn)
     {
         $pdo = $this->pdo();
         $pdo->beginTransaction();

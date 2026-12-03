@@ -15,8 +15,11 @@ final class ReviewerService
     private AuditService $audit;
     private ReviewerRepository $repo;
 
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
         $this->access = new AccessService($app);
         $this->audit = new AuditService($app);
         $this->repo = new ReviewerRepository($app->db);
@@ -79,12 +82,16 @@ final class ReviewerService
         if (!$file || !isset($file['error']) || is_array($file['error'])) {
             $v->errors['file'] = 'Choose a PDF file to upload.';
         } elseif ($file['error'] !== UPLOAD_ERR_OK) {
-            $v->errors['file'] = match ($file['error']) {
-                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'The file exceeds the maximum upload size.',
-                UPLOAD_ERR_NO_FILE => 'Choose a PDF file to upload.',
-                UPLOAD_ERR_PARTIAL => 'The upload was interrupted. Please try again.',
-                default => 'The file could not be uploaded.',
-            };
+            $errCode = $file['error'];
+            if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
+                $v->errors['file'] = 'The file exceeds the maximum upload size.';
+            } elseif ($errCode === UPLOAD_ERR_NO_FILE) {
+                $v->errors['file'] = 'Choose a PDF file to upload.';
+            } elseif ($errCode === UPLOAD_ERR_PARTIAL) {
+                $v->errors['file'] = 'The upload was interrupted. Please try again.';
+            } else {
+                $v->errors['file'] = 'The file could not be uploaded.';
+            }
         } elseif (!is_uploaded_file($file['tmp_name'])) {
             $v->errors['file'] = 'Invalid upload.';
         } elseif ($err = PdfValidator::check($file['tmp_name'], (string) $file['name'], (int) $file['size'], $max)) {

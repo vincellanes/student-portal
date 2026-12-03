@@ -9,8 +9,13 @@ use App\Services\AccessService;
 /** Read queries for school years, sections, subjects, mappings and rosters. */
 final class SchoolRepository
 {
-    public function __construct(private Database $db, private AccessService $access)
+    private Database $db;
+    private AccessService $access;
+
+    public function __construct(Database $db, AccessService $access)
     {
+        $this->db = $db;
+        $this->access = $access;
     }
 
     public function schoolYears(): array

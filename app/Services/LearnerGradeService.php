@@ -15,8 +15,11 @@ final class LearnerGradeService
 {
     private GradeRepository $repo;
 
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
         $this->repo = new GradeRepository($app->db);
     }
 

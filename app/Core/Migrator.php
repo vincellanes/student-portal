@@ -8,8 +8,13 @@ use PDO;
 /** Creates the database (if allowed) and applies database/migrations/*.sql once each. */
 final class Migrator
 {
-    public function __construct(private array $dbCfg, private string $migrationsDir)
+    private array $dbCfg;
+    private string $migrationsDir;
+
+    public function __construct(array $dbCfg, string $migrationsDir)
     {
+        $this->dbCfg = $dbCfg;
+        $this->migrationsDir = $migrationsDir;
     }
 
     /** Server-level connection (no database selected). */

@@ -8,8 +8,11 @@ use App\Core\App;
 /** Append-only audit trail for grade, lock, roster, account and reviewer changes. */
 final class AuditService
 {
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
     }
 
     public function log(?int $actorId, string $action, string $entityType, ?int $entityId, ?array $before, ?array $after): void

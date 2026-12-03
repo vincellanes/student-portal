@@ -43,7 +43,7 @@ function ok(bool $cond, string $msg): void
         throw new RuntimeException($msg);
     }
 }
-function eq(mixed $expected, mixed $actual, string $msg = ''): void
+function eq($expected, $actual, string $msg = ''): void
 {
     if ($expected !== $actual) {
         throw new RuntimeException(($msg ? "$msg: " : '') . 'expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));

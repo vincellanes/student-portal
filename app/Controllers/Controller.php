@@ -14,8 +14,11 @@ abstract class Controller
 {
     protected AccessService $access;
 
-    public function __construct(protected App $app)
+    protected App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
         $this->access = new AccessService($app);
     }
 
@@ -49,10 +52,10 @@ abstract class Controller
 
     protected function dashboardPath(array $u): string
     {
-        return match ($u['role']) {
-            'learner' => '/learner/dashboard',
-            'teacher' => '/teacher/dashboard',
-            default   => '/admin/dashboard',
-        };
+        switch ($u['role']) {
+            case 'learner': return '/learner/dashboard';
+            case 'teacher': return '/teacher/dashboard';
+            default:        return '/admin/dashboard';
+        }
     }
 }

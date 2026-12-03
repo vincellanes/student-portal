@@ -9,8 +9,11 @@ final class Validator
     /** @var array<string,string> */
     public array $errors = [];
 
-    public function __construct(private array $data)
+    private array $data;
+
+    public function __construct(array $data)
     {
+        $this->data = $data;
     }
 
     public function string(string $field, int $min = 1, int $max = 255, bool $required = true, ?string $label = null): ?string
@@ -30,7 +33,7 @@ final class Validator
         $v = trim((string) $v);
         $len = mb_strlen($v);
         if ($len < $min || $len > $max) {
-            $this->errors[$field] = "$label must be $min–$max characters.";
+            $this->errors[$field] = "$label must be {$min}–{$max} characters.";
             return null;
         }
         if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $v)) {
@@ -94,8 +97,11 @@ final class Validator
         return $v;
     }
 
-    /** Strict integer coercion: accepts ints and digit-only strings. */
-    public static function toInt(mixed $v): ?int
+    /**
+     * Strict integer coercion: accepts ints and digit-only strings.
+     * @param mixed $v
+     */
+    public static function toInt($v): ?int
     {
         if (is_int($v)) {
             return $v;

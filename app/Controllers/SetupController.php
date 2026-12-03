@@ -46,7 +46,7 @@ final class SetupController extends Controller
         }
         try {
             $n = self::userCount($this->app);
-        } catch (\PDOException) {
+        } catch (\PDOException $e) {
             return;   // cannot connect yet: show requirements page
         }
         if ($n !== null && $n > 0) {
@@ -68,7 +68,7 @@ final class SetupController extends Controller
             @mkdir($storage, 0750, true);
         }
         return [
-            ['PHP 8.1 or newer (8.2+ recommended)', version_compare(PHP_VERSION, '8.1.0', '>='), 'You have PHP ' . PHP_VERSION . '. Update XAMPP.'],
+            ['PHP 7.4 or newer (8.2 recommended)', version_compare(PHP_VERSION, '7.4.0', '>='), 'You have PHP ' . PHP_VERSION . '. Update XAMPP.'],
             ['PHP extension pdo_mysql', extension_loaded('pdo_mysql'), 'Enable extension=pdo_mysql in php.ini and restart Apache.'],
             ['PHP extension fileinfo', extension_loaded('fileinfo'), 'Enable extension=fileinfo in php.ini and restart Apache.'],
             ['PHP extension mbstring', extension_loaded('mbstring'), 'Enable extension=mbstring in php.ini and restart Apache.'],

@@ -13,11 +13,13 @@ final class Session
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
-        $secure = match ($cfg['secure']) {
-            'true', '1' => true,
-            'false', '0' => false,
-            default => $req->isHttps(),
-        };
+        if ($cfg['secure'] === 'true' || $cfg['secure'] === '1') {
+            $secure = true;
+        } elseif ($cfg['secure'] === 'false' || $cfg['secure'] === '0') {
+            $secure = false;
+        } else {
+            $secure = $req->isHttps();
+        }
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.cookie_httponly', '1');

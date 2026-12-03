@@ -7,8 +7,11 @@ final class HttpClient
     private string $jar;
     public string $csrf = '';
 
-    public function __construct(private string $base)
+    private string $base;
+
+    public function __construct(string $base)
     {
+        $this->base = $base;
         $this->jar = tempnam(sys_get_temp_dir(), 'dtech-cj-');
     }
 
@@ -18,7 +21,7 @@ final class HttpClient
     }
 
     /** @return array{status:int,headers:array<string,string>,body:string,json:?array} */
-    public function request(string $method, string $path, mixed $body = null, array $headers = [], bool $withCsrf = true): array
+    public function request(string $method, string $path, $body = null, array $headers = [], bool $withCsrf = true): array
     {
         $ch = curl_init($this->base . $path);
         $h = ['Accept: application/json, text/html'];
@@ -62,7 +65,7 @@ final class HttpClient
 
     public function get(string $p): array { return $this->request('GET', $p); }
     public function put(string $p, array $b): array { return $this->request('PUT', $p, $b); }
-    public function post(string $p, mixed $b = []): array { return $this->request('POST', $p, $b); }
+    public function post(string $p, $b = []): array { return $this->request('POST', $p, $b); }
     public function patch(string $p, array $b): array { return $this->request('PATCH', $p, $b); }
     public function delete(string $p): array { return $this->request('DELETE', $p, []); }
     public function upload(string $p, array $fields): array { return $this->request('POST', $p, $fields, ['multipart' => true]); }

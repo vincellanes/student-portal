@@ -21,15 +21,15 @@ final class AdminApiController extends Controller
         $u = $this->user();
         $in = $req->json();
         $s = $this->service();
-        $data = match ($req->param('resource')) {
-            'school-years' => $s->createSchoolYear($u, $in),
-            'sections'     => $s->createSection($u, $in),
-            'subjects'     => $s->createSubject($u, $in),
-            'mappings'     => $s->createMapping($u, $in),
-            'enrollments'  => $s->enroll($u, $in),
-            'users'        => $s->createUser($u, $in),
-            default        => throw HttpException::notFound(),
-        };
+        switch ($req->param('resource')) {
+            case 'school-years': $data = $s->createSchoolYear($u, $in); break;
+            case 'sections':     $data = $s->createSection($u, $in); break;
+            case 'subjects':     $data = $s->createSubject($u, $in); break;
+            case 'mappings':     $data = $s->createMapping($u, $in); break;
+            case 'enrollments':  $data = $s->enroll($u, $in); break;
+            case 'users':        $data = $s->createUser($u, $in); break;
+            default:             throw HttpException::notFound();
+        }
         Response::ok($data, 201);
     }
 
@@ -39,14 +39,14 @@ final class AdminApiController extends Controller
         $id = $req->intParam('id');
         $in = $req->json();
         $s = $this->service();
-        $data = match ($req->param('resource')) {
-            'school-years' => $s->updateSchoolYear($u, $id, $in),
-            'sections'     => $s->updateSection($u, $id, $in),
-            'subjects'     => $s->updateSubject($u, $id, $in),
-            'mappings'     => $s->updateMapping($u, $id, $in),
-            'users'        => $s->updateUser($u, $id, $in),
-            default        => throw HttpException::notFound(),
-        };
+        switch ($req->param('resource')) {
+            case 'school-years': $data = $s->updateSchoolYear($u, $id, $in); break;
+            case 'sections':     $data = $s->updateSection($u, $id, $in); break;
+            case 'subjects':     $data = $s->updateSubject($u, $id, $in); break;
+            case 'mappings':     $data = $s->updateMapping($u, $id, $in); break;
+            case 'users':        $data = $s->updateUser($u, $id, $in); break;
+            default:             throw HttpException::notFound();
+        }
         Response::ok($data);
     }
 
@@ -54,11 +54,11 @@ final class AdminApiController extends Controller
     {
         $u = $this->user();
         $id = $req->intParam('id');
-        match ($req->param('resource')) {
-            'enrollments' => $this->service()->unenroll($u, $id),
-            'mappings'    => $this->service()->removeMapping($u, $id),
-            default       => throw HttpException::notFound(),
-        };
+        switch ($req->param('resource')) {
+            case 'enrollments': $this->service()->unenroll($u, $id); break;
+            case 'mappings':    $this->service()->removeMapping($u, $id); break;
+            default:            throw HttpException::notFound();
+        }
         Response::ok(['removed' => true]);
     }
 

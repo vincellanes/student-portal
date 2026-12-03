@@ -15,8 +15,11 @@ use App\Core\HttpException;
  */
 final class AccessService
 {
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
     }
 
     public static function isAdmin(array $u): bool

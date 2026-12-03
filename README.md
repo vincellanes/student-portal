@@ -64,7 +64,7 @@ Next time, just start Apache and MySQL and open <http://localhost/dtech-portal>.
 
 ## Technology stack
 
-- **PHP 8.2+** (tested on 8.3). Uses PDO with native prepared statements and server-rendered templates. Required extensions: `pdo_mysql`, `fileinfo`, `mbstring`, `json`.
+- **PHP 7.4+** (8.2 recommended; tested on 7.4, 8.0, 8.2 and 8.3). Uses PDO with native prepared statements and server-rendered templates. Required extensions: `pdo_mysql`, `fileinfo`, `mbstring`, `json`.
 - **MySQL 8.0+** (also verified on MariaDB 10.11) with InnoDB, utf8mb4, foreign keys, CHECK constraints, triggers and transactions.
 - **HTML5, CSS3 and vanilla JavaScript ES modules** using the Fetch API and JSON. No frontend framework, no build step, no paid services.
 - Apache (`mod_rewrite`) or Nginx with PHP-FPM. For local development, use XAMPP/Laragon or PHP's built-in server.

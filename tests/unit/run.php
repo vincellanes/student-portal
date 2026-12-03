@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 /** Dependency-free PHP unit tests. Run: php tests/unit/run.php */
 
+require dirname(__DIR__, 2) . "/app/polyfills.php";
+
 spl_autoload_register(static function (string $c): void {
     $f = dirname(__DIR__, 2) . '/app/' . str_replace('\\', '/', substr($c, 4)) . '.php';
     if (str_starts_with($c, 'App\\') && is_file($f)) {
@@ -31,7 +33,7 @@ function t(string $name, callable $fn): void
         echo "  ✘ $name — {$e->getMessage()}\n";
     }
 }
-function same(mixed $a, mixed $b, string $m = ''): void
+function same($a, $b, string $m = ''): void
 {
     if ($a !== $b) {
         throw new RuntimeException("$m expected " . var_export($a, true) . ' got ' . var_export($b, true));

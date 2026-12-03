@@ -8,14 +8,21 @@ final class Request
     public array $params = [];
     private ?array $json = null;
 
-    public function __construct(
-        public readonly string $method,
-        public readonly string $path,
-        public readonly array $query,
-        public readonly array $post,
-        public readonly array $files,
-        public readonly array $server
-    ) {
+    public string $method;
+    public string $path;
+    public array $query;
+    public array $post;
+    public array $files;
+    public array $server;
+
+    public function __construct(string $method, string $path, array $query, array $post, array $files, array $server)
+    {
+        $this->method = $method;
+        $this->path = $path;
+        $this->query = $query;
+        $this->post = $post;
+        $this->files = $files;
+        $this->server = $server;
     }
 
     /**
@@ -24,8 +31,8 @@ final class Request
      */
     public static function detectBase(array $server): string
     {
-        $override = getenv('APP_BASE_PATH');
-        if ($override !== false && $override !== '') {
+        $override = env('APP_BASE_PATH');
+        if ($override !== null) {
             $b = '/' . trim($override, '/');
             return $b === '/' ? '' : self::cleanBase($b);
         }
@@ -95,8 +102,12 @@ final class Request
         return $this->json = $data;
     }
 
-    /** Merged input: JSON body (for API) or form fields. */
-    public function input(string $key, mixed $default = null): mixed
+    /**
+     * Merged input: JSON body (for API) or form fields.
+     * @param mixed $default
+     * @return mixed
+     */
+    public function input(string $key, $default = null)
     {
         $ct = $this->server['CONTENT_TYPE'] ?? '';
         if (str_contains($ct, 'application/json')) {
@@ -105,7 +116,11 @@ final class Request
         return $this->post[$key] ?? $default;
     }
 
-    public function query(string $key, mixed $default = null): mixed
+    /**
+     * @param mixed $default
+     * @return mixed
+     */
+    public function query(string $key, $default = null)
     {
         $v = $this->query[$key] ?? $default;
         return is_array($v) ? $default : $v;

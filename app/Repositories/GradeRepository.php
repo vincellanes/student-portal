@@ -7,8 +7,11 @@ use App\Core\Database;
 
 final class GradeRepository
 {
-    public function __construct(private Database $db)
+    private Database $db;
+
+    public function __construct(Database $db)
     {
+        $this->db = $db;
     }
 
     /** School years in which the learner is enrolled, newest first, with section info. */

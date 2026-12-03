@@ -17,13 +17,17 @@ final class GradeService
     private AccessService $access;
     private AuditService $audit;
 
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
         $this->access = new AccessService($app);
         $this->audit = new AuditService($app);
     }
 
-    public static function quarter(mixed $q): int
+    /** @param mixed $q */
+    public static function quarter($q): int
     {
         $i = Validator::toInt($q);
         if ($i === null || $i < 1 || $i > 4) {
@@ -59,7 +63,8 @@ final class GradeService
         );
     }
 
-    public function teacherRoster(array $u, int $mappingId, mixed $quarterIn): array
+    /** @param mixed $quarterIn */
+    public function teacherRoster(array $u, int $mappingId, $quarterIn): array
     {
         $m = $this->access->teachingMapping($u, $mappingId);
         $q = self::quarter($quarterIn);
@@ -144,6 +149,15 @@ final class GradeService
                     "INSERT INTO quarterly_grades (learner_id, subject_id, sy_id, $col) VALUES (?, ?, ?, ?)
                      ON DUPLICATE KEY UPDATE $col = ?",
                     [$lid, $m['subject_id'], $m['sy_id'], $val, $val]
+                );
+                // Derive final_rating here too (same formula as 002_grade_triggers.sql),
+                // because hosts such as InfinityFree do not allow MySQL triggers.
+                $db->exec(
+                    'UPDATE quarterly_grades SET final_rating = CASE
+                        WHEN q1 IS NOT NULL AND q2 IS NOT NULL AND q3 IS NOT NULL AND q4 IS NOT NULL
+                        THEN ROUND((q1 + q2 + q3 + q4) / 4, 0) ELSE NULL END
+                     WHERE learner_id = ? AND subject_id = ? AND sy_id = ?',
+                    [$lid, $m['subject_id'], $m['sy_id']]
                 );
                 $before[$lid] = $roster[$lid];
                 $after[$lid] = $val;

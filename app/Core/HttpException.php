@@ -8,13 +8,17 @@ use RuntimeException;
 /** An error that maps to an HTTP status and a stable JSON error code. */
 class HttpException extends RuntimeException
 {
+    public int $status;
+    public string $errorCode;
+    /** @var array<string,string|array> */
+    public array $fields;
+
     /** @param array<string,string|array> $fields */
-    public function __construct(
-        public readonly int $status,
-        public readonly string $errorCode,
-        string $message,
-        public readonly array $fields = []
-    ) {
+    public function __construct(int $status, string $errorCode, string $message, array $fields = [])
+    {
+        $this->status = $status;
+        $this->errorCode = $errorCode;
+        $this->fields = $fields;
         parent::__construct($message, $status);
     }
 

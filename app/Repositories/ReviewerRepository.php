@@ -7,8 +7,11 @@ use App\Core\Database;
 
 final class ReviewerRepository
 {
-    public function __construct(private Database $db)
+    private Database $db;
+
+    public function __construct(Database $db)
     {
+        $this->db = $db;
     }
 
     public function find(int $revId): ?array

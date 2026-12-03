@@ -15,8 +15,13 @@ final class DevSeeder
 
     private array $subjects = [];
 
-    public function __construct(private Database $db, private string $storageDir)
+    private Database $db;
+    private string $storageDir;
+
+    public function __construct(Database $db, string $storageDir)
     {
+        $this->db = $db;
+        $this->storageDir = $storageDir;
     }
 
     public function run(): void

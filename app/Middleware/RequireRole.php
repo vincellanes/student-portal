@@ -10,9 +10,12 @@ use App\Core\Request;
 /** Restricts a route to the listed roles. Must run after Authenticate. */
 final class RequireRole
 {
+    private array $roles;
+
     /** @param string[] $roles */
-    public function __construct(private array $roles)
+    public function __construct(array $roles)
     {
+        $this->roles = $roles;
     }
 
     public function handle(Request $req, App $app): void

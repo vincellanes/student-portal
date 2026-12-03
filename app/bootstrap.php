@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// Must come first: config/config.php and the autoloader use str_contains()/str_starts_with().
+require __DIR__ . '/polyfills.php';
+
 // PSR-4 style autoloader for the App\ namespace.
 spl_autoload_register(static function (string $class): void {
     if (!str_starts_with($class, 'App\\')) {

@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 use App\Core\Session;
 
-/** HTML-escape any value for output. */
-function e(mixed $v): string
+/**
+ * HTML-escape any value for output.
+ * @param mixed $v
+ */
+function e($v): string
 {
     return htmlspecialchars((string) ($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
@@ -65,8 +68,11 @@ function human_size(int $bytes): string
     return $bytes . ' B';
 }
 
-/** Rating display: null => em dash (never zero). */
-function rating(mixed $v): string
+/**
+ * Rating display: null => em dash (never zero).
+ * @param mixed $v
+ */
+function rating($v): string
 {
     return $v === null ? '—' : (string) (int) $v;
 }
@@ -77,7 +83,8 @@ function mask_lrn(string $lrn): string
     return strlen($lrn) === 12 ? substr($lrn, 0, 4) . '••••' . substr($lrn, -4) : '••••';
 }
 
-function json_attr(mixed $data): string
+/** @param mixed $data */
+function json_attr($data): string
 {
     return e(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 }
@@ -89,13 +96,13 @@ function grade_level_label(int $g): string
 
 function role_label(string $role): string
 {
-    return match ($role) {
-        'learner' => 'Learner',
-        'teacher' => 'Subject Teacher',
-        'adviser' => 'Class Adviser',
-        'admin'   => 'ICT Administrator',
-        default   => ucfirst($role),
-    };
+    switch ($role) {
+        case 'learner': return 'Learner';
+        case 'teacher': return 'Subject Teacher';
+        case 'adviser': return 'Class Adviser';
+        case 'admin':   return 'ICT Administrator';
+        default:        return ucfirst($role);
+    }
 }
 
 /** Inline SVG icons (decorative; always paired with visible text). */
@@ -210,24 +217,27 @@ function audit_action_label(string $code): string
 /** Readable name for an audit-log record type. */
 function audit_entity_label(string $type): string
 {
-    return match ($type) {
-        'user' => 'Account',
-        'grade_lock' => 'Quarter',
-        'section_subject' => 'Section subject',
-        'enrollment' => 'Enrollment',
-        'school_year' => 'School year',
-        'reviewer' => 'Reviewer',
-        'section' => 'Section',
-        'subject' => 'Subject',
-        default => ucfirst(str_replace('_', ' ', $type)),
-    };
+    switch ($type) {
+        case 'user': return 'Account';
+        case 'grade_lock': return 'Quarter';
+        case 'section_subject': return 'Section subject';
+        case 'enrollment': return 'Enrollment';
+        case 'school_year': return 'School year';
+        case 'reviewer': return 'Reviewer';
+        case 'section': return 'Section';
+        case 'subject': return 'Subject';
+        default: return ucfirst(str_replace('_', ' ', $type));
+    }
 }
 
 function status_badge(string $status): string
 {
-    $label = match ($status) {
-        'draft' => 'Draft', 'submitted' => 'Submitted', 'returned' => 'Returned',
-        'locked' => 'Published', default => ucfirst($status),
-    };
+    switch ($status) {
+        case 'draft': $label = 'Draft'; break;
+        case 'submitted': $label = 'Submitted'; break;
+        case 'returned': $label = 'Returned'; break;
+        case 'locked': $label = 'Published'; break;
+        default: $label = ucfirst($status);
+    }
     return '<span class="badge badge-' . e($status) . '">' . ($status === 'locked' ? icon('lock') : '') . e($label) . '</span>';
 }

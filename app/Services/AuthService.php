@@ -8,8 +8,11 @@ use App\Core\App;
 /** Authentication, password policy and login rate limiting. */
 final class AuthService
 {
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
     }
 
     public static function hash(string $password): string
@@ -19,7 +22,8 @@ final class AuthService
             : password_hash($password, PASSWORD_DEFAULT);
     }
 
-    public static function algo(): string|int|null
+    /** @return string|int|null */
+    public static function algo()
     {
         return defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;
     }

@@ -18,12 +18,17 @@ function dtech_load_env(string $file): void
         [$key, $value] = array_map('trim', explode('=', $line, 2));
         // strip inline comments and quotes
         if ($value !== '' && $value[0] !== '"' && $value[0] !== "'") {
-            $value = trim(preg_replace('/\s+#.*$/', '', $value));
+            // a value that is only a comment (KEY=   # note) is empty
+            $value = $value[0] === '#' ? '' : trim(preg_replace('/\s+#.*$/', '', $value));
         }
         $value = trim($value, "\"'");
-        if (getenv($key) === false) {
-            putenv("$key=$value");
+        if (getenv($key) === false && !array_key_exists($key, $_ENV)) {
+            // Some shared hosts (e.g. InfinityFree) disable or ignore putenv(),
+            // so $_ENV is the source of truth for .env values; see env().
             $_ENV[$key] = $value;
+            if (function_exists('putenv')) {
+                @putenv("$key=$value");
+            }
         }
     }
 }
@@ -31,7 +36,10 @@ function dtech_load_env(string $file): void
 function env(string $key, ?string $default = null): ?string
 {
     $v = getenv($key);
-    return ($v === false || $v === '') ? $default : $v;
+    if ($v === false) {
+        $v = $_ENV[$key] ?? false;
+    }
+    return ($v === false || $v === '') ? $default : (string) $v;
 }
 
 $root = dirname(__DIR__);

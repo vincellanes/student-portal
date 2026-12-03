@@ -16,8 +16,11 @@ final class AdminService
     private AccessService $access;
     private AuditService $audit;
 
-    public function __construct(private App $app)
+    private App $app;
+
+    public function __construct(App $app)
     {
+        $this->app = $app;
         $this->access = new AccessService($app);
         $this->audit = new AuditService($app);
     }
